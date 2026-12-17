@@ -12,7 +12,7 @@ import (
 //
 // Regression (2026-09-18, Minecraft 26.3 / protocol 777): the fallback always
 // picked the *minimum* version, so a client newer than everything Gate knows
-// (e.g. 778, 900) had every clientbound packet encoded in the 1.7.2 wire format
+// (e.g. 780, 900) had every clientbound packet encoded in the 1.7.2 wire format
 // - including the login "hello" (EncryptionRequest), which modern clients then
 // fail to decode. The nearest known version is the only sane fallback: below the
 // minimum use the minimum, above the maximum use the maximum.
@@ -23,8 +23,8 @@ func TestProtocolRegistryFallsBackToNearestKnownVersion(t *testing.T) {
 		want     proto.Protocol
 	}{
 		{"known protocol is used as-is", version.Minecraft_26_2.Protocol, version.Minecraft_26_2.Protocol},
-		{"newest release is used as-is", 777, 777},
-		{"one above the table clamps to the newest known version", 778, version.MaximumVersion.Protocol},
+		{"newest release is used as-is", version.Minecraft_26_4_1.Protocol, version.Minecraft_26_4_1.Protocol},
+		{"one above the table clamps to the newest known version", 780, version.MaximumVersion.Protocol},
 		{"far above the table clamps to the newest known version", 900, version.MaximumVersion.Protocol},
 		{"below the minimum falls back to the oldest known version", 3, version.MinimumVersion.Protocol},
 		{"legacy falls back to the oldest known version", version.Legacy.Protocol, version.MinimumVersion.Protocol},

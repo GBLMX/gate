@@ -93,27 +93,31 @@ func TestPacketIDs_26_4(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			registry := tt.reg
-			if tt.dir == proto.ServerBound {
-				registry = tt.reg
-			}
-			var (
-				id proto.PacketID
-				ok bool
-			)
-			if tt.dir == proto.ServerBound {
-				id, ok = registry.ServerBound.ProtocolRegistry(version.Minecraft_26_4.Protocol).PacketID(tt.packet)
-			} else {
-				id, ok = registry.ClientBound.ProtocolRegistry(version.Minecraft_26_4.Protocol).PacketID(tt.packet)
-			}
-			if tt.id264 < 0 {
-				require.False(t, ok, "%s must not be registered for 26.4", tt.name)
-				return
-			}
-			require.True(t, ok, "%s is not registered for 26.4", tt.name)
-			require.Equal(t, proto.PacketID(tt.id264), id, "%s 26.4 id", tt.name)
-		})
+		for _, release := range []struct {
+			name     string
+			protocol proto.Protocol
+		}{
+			{"26.4", version.Minecraft_26_4.Protocol},
+			{"26.4.1", version.Minecraft_26_4_1.Protocol},
+		} {
+			t.Run(tt.name+"/"+release.name, func(t *testing.T) {
+				var (
+					id proto.PacketID
+					ok bool
+				)
+				if tt.dir == proto.ServerBound {
+					id, ok = tt.reg.ServerBound.ProtocolRegistry(release.protocol).PacketID(tt.packet)
+				} else {
+					id, ok = tt.reg.ClientBound.ProtocolRegistry(release.protocol).PacketID(tt.packet)
+				}
+				if tt.id264 < 0 {
+					require.False(t, ok, "%s must not be registered for %s", tt.name, release.name)
+					return
+				}
+				require.True(t, ok, "%s is not registered for %s", tt.name, release.name)
+				require.Equal(t, proto.PacketID(tt.id264), id, "%s %s id", tt.name, release.name)
+			})
+		}
 	}
 }
 
@@ -126,10 +130,11 @@ func TestConfigurationCommandsIsForwardedUntouched_26_4(t *testing.T) {
 		"config 0x15 (Commands) must stay unregistered so it is forwarded verbatim")
 }
 
-// TestMaximumVersionIs26_4 pins that a 26.4 client is a known, supported version
-// instead of falling back to the newest-known layout of an older release.
-func TestMaximumVersionIs26_4(t *testing.T) {
-	require.Equal(t, "26.4", version.MaximumVersion.String())
-	require.Equal(t, proto.Protocol(778), version.MaximumVersion.Protocol)
+// TestMaximumVersionIs26_4_1 pins that a 26.4.1 client is a known, supported
+// version instead of falling back to the newest-known layout of an older release.
+func TestMaximumVersionIs26_4_1(t *testing.T) {
+	require.Equal(t, "26.4.1", version.MaximumVersion.String())
+	require.Equal(t, proto.Protocol(779), version.MaximumVersion.Protocol)
+	require.True(t, version.Protocol(779).Supported())
 	require.True(t, version.Protocol(778).Supported())
 }
